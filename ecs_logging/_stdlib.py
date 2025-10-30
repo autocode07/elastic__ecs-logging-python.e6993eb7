@@ -263,12 +263,14 @@ class StdlibFormatter(logging.Formatter):
 
     @lru_cache()
     def _is_field_excluded(self, field):
-        # type: (str) -> bool
-        field_path = []
-        for path in field.split("."):
-            field_path.append(path)
-            if ".".join(field_path) in self._exclude_fields:
+        """TODO: Implement this function"""
+        if field in self._exclude_fields:
+            return True
+    
+        for exclude_field in self._exclude_fields:
+            if field.startswith(exclude_field + "."):
                 return True
+    
         return False
 
     def _record_timestamp(self, record):
