@@ -144,9 +144,6 @@ class StdlibFormatter(logging.Formatter):
             # exc_info is either an iterable or bool. If it doesn't
             # evaluate to True, then no error type is used.
             return None
-        if isinstance(exc_info, bool):
-            # if it is a bool, then look at sys.exc_info
-            exc_info = sys.exc_info()
         if isinstance(exc_info, (list, tuple)) and exc_info[0] is not None:
             return exc_info[0].__name__
         return None
