@@ -77,6 +77,11 @@ class StdlibFormatter(logging.Formatter):
     } | _LOGRECORD_DIR
     converter = time.gmtime
 
+    def format(self, record):
+        # type: (logging.LogRecord) -> str
+        result = self.format_to_ecs(record)
+        return json_dumps(result)
+
     def __init__(
         self,  # type: Any
         fmt=None,  # type: Optional[str]
@@ -137,38 +142,9 @@ class StdlibFormatter(logging.Formatter):
         self._exclude_fields = frozenset(exclude_fields)
         self._stack_trace_limit = stack_trace_limit
 
-    def _record_error_type(self, record):
-        # type: (logging.LogRecord) -> Optional[str]
-        exc_info = record.exc_info
-        if not exc_info:
-            # exc_info is either an iterable or bool. If it doesn't
-            # evaluate to True, then no error type is used.
-            return None
-        if isinstance(exc_info, bool):
-            # if it is a bool, then look at sys.exc_info
-            exc_info = sys.exc_info()
-        if isinstance(exc_info, (list, tuple)) and exc_info[0] is not None:
-            return exc_info[0].__name__
-        return None
-
-    def _record_error_message(self, record):
-        # type: (logging.LogRecord) -> Optional[str]
-        exc_info = record.exc_info
-        if not exc_info:
-            # exc_info is either an iterable or bool. If it doesn't
-            # evaluate to True, then no error message is used.
-            return None
-        if isinstance(exc_info, bool):
-            # if it is a bool, then look at sys.exc_info
-            exc_info = sys.exc_info()
-        if isinstance(exc_info, (list, tuple)) and exc_info[1]:
-            return str(exc_info[1])
-        return None
-
-    def format(self, record):
-        # type: (logging.LogRecord) -> str
-        result = self.format_to_ecs(record)
-        return json_dumps(result)
+    def _record_attribute(self, attribute):
+        # type: (str) -> Callable[[logging.LogRecord], Optional[Any]]
+        return lambda r: getattr(r, attribute, None)
 
     def format_to_ecs(self, record):
         # type: (logging.LogRecord) -> Dict[str, Any]
@@ -271,17 +247,6 @@ class StdlibFormatter(logging.Formatter):
                 return True
         return False
 
-    def _record_timestamp(self, record):
-        # type: (logging.LogRecord) -> str
-        return "%s.%03dZ" % (
-            self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
-            record.msecs,
-        )
-
-    def _record_attribute(self, attribute):
-        # type: (str) -> Callable[[logging.LogRecord], Optional[Any]]
-        return lambda r: getattr(r, attribute, None)
-
     def _record_error_stack_trace(self, record):
         # type: (logging.LogRecord) -> Optional[str]
         # Using stack_info=True will add 'error.stack_trace' even
@@ -301,3 +266,38 @@ class StdlibFormatter(logging.Formatter):
         if stack_info:
             return str(stack_info)
         return None
+
+    def _record_error_type(self, record):
+        # type: (logging.LogRecord) -> Optional[str]
+        exc_info = record.exc_info
+        if not exc_info:
+            # exc_info is either an iterable or bool. If it doesn't
+            # evaluate to True, then no error type is used.
+            return None
+        if isinstance(exc_info, bool):
+            # if it is a bool, then look at sys.exc_info
+            exc_info = sys.exc_info()
+        if isinstance(exc_info, (list, tuple)) and exc_info[0] is not None:
+            return exc_info[0].__name__
+        return None
+
+    def _record_error_message(self, record):
+        # type: (logging.LogRecord) -> Optional[str]
+        exc_info = record.exc_info
+        if not exc_info:
+            # exc_info is either an iterable or bool. If it doesn't
+            # evaluate to True, then no error message is used.
+            return None
+        if isinstance(exc_info, bool):
+            # if it is a bool, then look at sys.exc_info
+            exc_info = sys.exc_info()
+        if isinstance(exc_info, (list, tuple)) and exc_info[1]:
+            return str(exc_info[1])
+        return None
+
+    def _record_timestamp(self, record):
+        # type: (logging.LogRecord) -> str
+        return "%s.%03dZ" % (
+            self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
+            record.msecs,
+        )
