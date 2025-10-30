@@ -135,17 +135,6 @@ def json_dumps(value):
         ordered_fields.append(("@timestamp", value.pop("@timestamp")))
     except KeyError:
         pass
-
-    # log.level can either be nested or not nested so we have to try both
-    try:
-        ordered_fields.append(("log.level", value["log"].pop("level")))
-        if not value["log"]:  # Remove the 'log' dictionary if it's now empty
-            value.pop("log", None)
-    except KeyError:
-        try:
-            ordered_fields.append(("log.level", value.pop("log.level")))
-        except KeyError:
-            pass
     try:
         ordered_fields.append(("message", value.pop("message")))
     except KeyError:
