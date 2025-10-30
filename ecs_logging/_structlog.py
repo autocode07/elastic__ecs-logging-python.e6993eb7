@@ -59,5 +59,5 @@ class StructlogFormatter:
         return event_dict
 
     def _json_dumps(self, value):
-        # type: (Dict[str, Any]) -> str
-        return json_dumps(value=value)
+        """TODO: Implement this function"""
+        return json_dumps(value)
