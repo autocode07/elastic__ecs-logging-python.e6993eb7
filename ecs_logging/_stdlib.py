@@ -48,7 +48,7 @@ except Exception:  # LogRecord signature changed?
     _LOGRECORD_DIR = set()
 
 
-class StdlibFormatter(logging.Formatter):
+class StdlibFormatter():
     """ECS Formatter for the standard library ``logging`` module"""
 
     _LOGRECORD_DICT = {
