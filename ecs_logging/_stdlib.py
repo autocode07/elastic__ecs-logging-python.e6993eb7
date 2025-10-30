@@ -272,11 +272,22 @@ class StdlibFormatter(logging.Formatter):
         return False
 
     def _record_timestamp(self, record):
-        # type: (logging.LogRecord) -> str
-        return "%s.%03dZ" % (
-            self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
-            record.msecs,
-        )
+        """TODO: Implement this function"""
+        # Get the timestamp from the record (seconds since epoch)
+        timestamp = record.created
+    
+        # Convert to UTC time struct using the converter (time.gmtime)
+        time_struct = self.converter(timestamp)
+    
+        # Format as ISO 8601 timestamp
+        # Using strftime to format the time struct, then adding milliseconds
+        iso_timestamp = time.strftime('%Y-%m-%dT%H:%M:%S', time_struct)
+    
+        # Add milliseconds (record.msecs contains milliseconds as float)
+        milliseconds = int(record.msecs)
+        iso_timestamp += f'.{milliseconds:03d}Z'
+    
+        return iso_timestamp
 
     def _record_attribute(self, attribute):
         # type: (str) -> Callable[[logging.LogRecord], Optional[Any]]
