@@ -161,8 +161,6 @@ class StdlibFormatter(logging.Formatter):
         if isinstance(exc_info, bool):
             # if it is a bool, then look at sys.exc_info
             exc_info = sys.exc_info()
-        if isinstance(exc_info, (list, tuple)) and exc_info[1]:
-            return str(exc_info[1])
         return None
 
     def format(self, record):
