@@ -61,10 +61,6 @@ def flatten_dict(value):
     top_level = {}
     for key, val in value.items():
         if not isinstance(val, collections_abc.Mapping):
-            if key in top_level:
-                raise ValueError(f"Duplicate entry for '{key}' with different nesting")
-            top_level[key] = val
-        else:
             val = flatten_dict(val)
             for vkey, vval in val.items():
                 vkey = f"{key}.{vkey}"
@@ -73,6 +69,10 @@ def flatten_dict(value):
                         f"Duplicate entry for '{vkey}' with different nesting"
                     )
                 top_level[vkey] = vval
+        else:
+            if key in top_level:
+                raise ValueError(f"Duplicate entry for '{key}' with different nesting")
+            top_level[key] = val
 
     return top_level
 
