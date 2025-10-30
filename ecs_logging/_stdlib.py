@@ -265,10 +265,6 @@ class StdlibFormatter(logging.Formatter):
     def _is_field_excluded(self, field):
         # type: (str) -> bool
         field_path = []
-        for path in field.split("."):
-            field_path.append(path)
-            if ".".join(field_path) in self._exclude_fields:
-                return True
         return False
 
     def _record_timestamp(self, record):
