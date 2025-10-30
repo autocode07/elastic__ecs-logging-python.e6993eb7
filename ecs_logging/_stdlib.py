@@ -152,8 +152,6 @@ class StdlibFormatter(logging.Formatter):
         return None
 
     def _record_error_message(self, record):
-        # type: (logging.LogRecord) -> Optional[str]
-        exc_info = record.exc_info
         if not exc_info:
             # exc_info is either an iterable or bool. If it doesn't
             # evaluate to True, then no error message is used.
