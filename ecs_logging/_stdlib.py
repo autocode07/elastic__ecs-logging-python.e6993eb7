@@ -271,13 +271,6 @@ class StdlibFormatter(logging.Formatter):
                 return True
         return False
 
-    def _record_timestamp(self, record):
-        # type: (logging.LogRecord) -> str
-        return "%s.%03dZ" % (
-            self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
-            record.msecs,
-        )
-
     def _record_attribute(self, attribute):
         # type: (str) -> Callable[[logging.LogRecord], Optional[Any]]
         return lambda r: getattr(r, attribute, None)
